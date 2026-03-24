@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  backend:
+    build: ./backend
+    container_name: hr-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - db_data:/app/data
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/hr_analytics.db
+      - HH_USER_AGENT=HRAnalyticsTool/1.0 (your@email.com)
+      - CORS_ORIGINS=http://localhost,http://localhost:5173
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: hr-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db_data:
